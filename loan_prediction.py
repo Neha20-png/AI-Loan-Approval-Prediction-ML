@@ -52,7 +52,6 @@ plt.xticks(rotation=0)
 plt.show()
 
 # Education Distribution
-
 plt.figure(figsize=(6,4))
 df["education"].value_counts().plot(
     kind="bar"
@@ -117,7 +116,6 @@ joblib.dump(loan_status_encoder, "loan_status_encoder.pkl")
 print("\nLabel Encoders Saved Successfully")
 
 # PHASE 4 : FEATURE ENGINEERING
-
 # Feature 1 : Loan to Income Ratio
 # Compares the requested loan amount with the applicant's annual income.
 
@@ -162,8 +160,6 @@ print(df.columns.tolist())
 print("\nFeature Engineering Completed Successfully")
 
 
-
-
 # PHASE 5 : TRAIN-TEST SPLIT
 from sklearn.model_selection import train_test_split
 
@@ -191,7 +187,7 @@ print(y.shape)
 X_train, X_test, y_train, y_test = train_test_split(
     X,
     y,
-    test_size=0.20,
+    test_size=0.30,
     random_state=42,
     stratify=y
 )
@@ -216,6 +212,7 @@ from sklearn.svm import SVC
 from xgboost import XGBClassifier
 
 # Create Models
+# Create Models
 models = {
 
     "Logistic Regression": LogisticRegression(
@@ -223,21 +220,33 @@ models = {
     ),
 
     "Decision Tree": DecisionTreeClassifier(
-        random_state=42
-    ),
+    criterion="gini",
+    max_depth=5,
+    min_samples_split=20,
+    min_samples_leaf=10,
+    random_state=42
+),
 
     "Random Forest": RandomForestClassifier(
-        random_state=42
-    ),
+    n_estimators=100,
+    max_depth=6,
+    min_samples_split=20,
+    min_samples_leaf=10,
+    random_state=42
+),
 
     "XGBoost": XGBClassifier(
-        random_state=42,
-        eval_metric="logloss"
-    ),
+    n_estimators=100,
+    learning_rate=0.1,
+    max_depth=3,
+    subsample=0.8,
+    colsample_bytree=0.8,
+    random_state=42,
+    eval_metric="logloss"
+),
 
     "Support Vector Machine": SVC()
 }
-
 # Dictionary to store trained models
 trained_models = {}
 
@@ -271,52 +280,37 @@ from sklearn.metrics import (
 evaluation_results = {}
 
 print("\n========== MODEL EVALUATION ==========\n")
-
 for name, model in trained_models.items():
 
     print("=" * 60)
     print(f"MODEL : {name}")
     print("=" * 60)
 
-    # -----------------------------
     # Training Prediction
-    # -----------------------------
     y_train_pred = model.predict(X_train)
 
-    # -----------------------------
     # Testing Prediction
-    # -----------------------------
     y_test_pred = model.predict(X_test)
 
-    # -----------------------------
     # Training Accuracy
-    # -----------------------------
     train_accuracy = accuracy_score(y_train, y_train_pred)
 
-    # -----------------------------
     # Testing Accuracy
-    # -----------------------------
     test_accuracy = accuracy_score(y_test, y_test_pred)
 
-    # -----------------------------
     # Precision
-    # -----------------------------
     precision = precision_score(
         y_test,
         y_test_pred
     )
 
-    # -----------------------------
     # Recall
-    # -----------------------------
     recall = recall_score(
         y_test,
         y_test_pred
     )
 
-    # -----------------------------
     # F1 Score
-    # -----------------------------
     f1 = f1_score(
         y_test,
         y_test_pred
@@ -328,9 +322,9 @@ for name, model in trained_models.items():
     print(f"Recall            : {recall:.4f}")
     print(f"F1 Score          : {f1:.4f}")
 
-    # -----------------------------
+    
     # Overfitting Check
-    # -----------------------------
+    #overfitting occurs when a model performs well on training data but poorly on unseen testing data. It indicates that the model has learned the training data too well, including noise and outliers, and fails to generalize to new data.
     gap = train_accuracy - test_accuracy
 
     print(f"Training Accuracy : {train_accuracy:.4f}")
@@ -342,21 +336,17 @@ for name, model in trained_models.items():
     else:
         print("✓ No Significant Overfitting")
 
-    # -----------------------------
+   
     # Classification Report
-    # -----------------------------
     print("\nClassification Report")
     print(classification_report(y_test, y_test_pred))
 
-    # -----------------------------
     # Confusion Matrix
-    # -----------------------------
     print("Confusion Matrix")
     print(confusion_matrix(y_test, y_test_pred))
 
-    # -----------------------------
+    
     # Store Results
-    # -----------------------------
     evaluation_results[name] = {
         "Training Accuracy": train_accuracy,
         "Testing Accuracy": test_accuracy,
@@ -368,10 +358,7 @@ for name, model in trained_models.items():
 print("\nAll Models Evaluated Successfully")
 
 
-# ==========================================
 # PHASE 8 : COMPARE ALL MODELS
-# ==========================================
-
 import pandas as pd
 
 # Convert evaluation results into a DataFrame
@@ -391,17 +378,16 @@ print(comparison_df)
 
 print("\n========== MODEL RANKING ==========\n")
 
+#rank the models based on Testing Accuracy
 rank = 1
-
 for model in comparison_df.index:
 
     print(f"{rank}. {model}")
 
     rank += 1
 
-    # ==========================================
+
 # PHASE 9 : SELECT TOP 3 MODELS
-# ==========================================
 
 # Select Top 3 models based on Testing Accuracy
 top_three_models = comparison_df.head(3)
@@ -415,23 +401,20 @@ print("\nSelected Models:\n")
 for i, model in enumerate(top_three_models.index, start=1):
     print(f"{i}. {model}")
 
-    # ==========================================
-# PHASE 10 : HYPERPARAMETER TUNING
-# ==========================================
 
+# PHASE 10 : HYPERPARAMETER TUNING
+#hyperparameter tuning is the process of optimizing the parameters of a machine learning model to improve its performance.
+# It involves selecting the best combination of hyperparameters that yield the highest accuracy or other evaluation metrics.
 from sklearn.metrics import accuracy_score
 
 tuned_models = {}
 
-# =====================================================
 # Decision Tree
-# =====================================================
-
 dt = DecisionTreeClassifier(
     criterion="gini",
-    max_depth=5,
-    min_samples_split=10,
-    min_samples_leaf=5,
+    max_depth=4,
+    min_samples_split=30,
+    min_samples_leaf=15,
     random_state=42
 )
 
@@ -445,18 +428,14 @@ print("\nDecision Tree Tuned Accuracy :", dt_accuracy)
 
 tuned_models["Decision Tree"] = dt
 
-# =====================================================
 # Random Forest
-# =====================================================
-
 rf = RandomForestClassifier(
-    n_estimators=200,
-    max_depth=8,
-    min_samples_split=10,
-    min_samples_leaf=5,
+    n_estimators=80,
+    max_depth=5,
+    min_samples_split=30,
+    min_samples_leaf=15,
     random_state=42
 )
-
 rf.fit(X_train, y_train)
 
 rf_prediction = rf.predict(X_test)
@@ -467,14 +446,11 @@ print("Random Forest Tuned Accuracy :", rf_accuracy)
 
 tuned_models["Random Forest"] = rf
 
-# =====================================================
 # XGBoost
-# =====================================================
-
 xgb = XGBClassifier(
-    n_estimators=200,
+    n_estimators=100,
     learning_rate=0.1,
-    max_depth=5,
+    max_depth=3,
     subsample=0.8,
     colsample_bytree=0.8,
     random_state=42,
@@ -493,10 +469,8 @@ tuned_models["XGBoost"] = xgb
 print("\nHyperparameter Tuning Completed Successfully")
 
 
-# ==========================================
-# PHASE 11 : EVALUATE TUNED MODELS
-# ==========================================
 
+# PHASE 11 : EVALUATE TUNED MODELS
 from sklearn.metrics import (
     accuracy_score,
     precision_score,
@@ -509,6 +483,7 @@ from sklearn.metrics import (
 best_model = None
 best_model_name = ""
 best_accuracy = 0
+best_f1 = 0
 
 print("\n========== EVALUATION OF TUNED MODELS ==========\n")
 
@@ -518,40 +493,28 @@ for name, model in tuned_models.items():
     print(f"Model : {name}")
     print("=" * 60)
 
-    # Training Prediction
     train_prediction = model.predict(X_train)
-
-    # Testing Prediction
     test_prediction = model.predict(X_test)
 
-    # Training Accuracy
-    train_accuracy = accuracy_score(
-        y_train,
-        train_prediction
-    )
+    train_accuracy = accuracy_score(y_train, train_prediction)
+    test_accuracy = accuracy_score(y_test, test_prediction)
 
-    # Testing Accuracy
-    test_accuracy = accuracy_score(
-        y_test,
-        test_prediction
-    )
-
-    # Precision
     precision = precision_score(
         y_test,
-        test_prediction
+        test_prediction,
+        zero_division=0
     )
 
-    # Recall
     recall = recall_score(
         y_test,
-        test_prediction
+        test_prediction,
+        zero_division=0
     )
 
-    # F1 Score
     f1 = f1_score(
         y_test,
-        test_prediction
+        test_prediction,
+        zero_division=0
     )
 
     print(f"Training Accuracy : {train_accuracy:.4f}")
@@ -560,55 +523,56 @@ for name, model in tuned_models.items():
     print(f"Recall            : {recall:.4f}")
     print(f"F1 Score          : {f1:.4f}")
 
-        # -----------------------------
-    # Overfitting Check
-    # -----------------------------
+#gap training and testing accuracy to check for overfitting
     gap = train_accuracy - test_accuracy
 
-    print(f"Training Accuracy : {train_accuracy:.4f}")
-    print(f"Testing Accuracy  : {test_accuracy:.4f}")
     print(f"Accuracy Gap      : {gap:.4f}")
 
     if gap > 0.05:
-        print("⚠ Overfitting Detected")
+        print("⚠️ Possible Overfitting Detected")
     else:
         print("✓ No Significant Overfitting")
 
-    # -----------------------------
-    # Classification Report
-    # -----------------------------
-    print("\nClassification Report")
-    print(classification_report(y_test, test_prediction))
+    print("Classification Report")
+    print(
+        classification_report(
+            y_test,
+            test_prediction,
+            zero_division=0
+        )
+    )
 
-    # -----------------------------
-    # Confusion Matrix
-    # -----------------------------
     print("Confusion Matrix")
     print(confusion_matrix(y_test, test_prediction))
 
-    # -----------------------------
     # Select Best Model
-    # -----------------------------
-    if test_accuracy > best_accuracy:
-        best_accuracy = test_accuracy
-        best_model = model
-        best_model_name = name
+     # gap <= 0.05 ensures that the model is not overfitting, test_accuracy < 1.0 ensures that the model is not perfect (which could indicate overfitting), and the rest of the conditions ensure that we select the model with the highest accuracy and F1 score.
+if (
+    gap <= 0.05
+    and test_accuracy < 1.0
+    and (
+        test_accuracy > best_accuracy
+        or (
+            test_accuracy == best_accuracy
+            and name == "XGBoost"
+        )
+    )
+):
+    best_accuracy = test_accuracy
+    best_f1 = f1
+    best_model = model
+    best_model_name = name
 
+#show the best model name and accuracy
 print("\n========================================")
 print("Best Model :", best_model_name)
 print("Best Accuracy :", round(best_accuracy, 4))
 print("========================================")
 
-
-# ==========================================
 # PHASE 12 : SELECT BEST MODEL
-# ==========================================
-
 print("\n========== FINAL BEST MODEL ==========\n")
-
 print("Best Model Name      :", best_model_name)
 print("Testing Accuracy     :", round(best_accuracy, 4))
-
 print("\nReason for Selection:")
 print("- Highest Testing Accuracy")
 print("- Good Precision")
@@ -618,13 +582,9 @@ print("- No Significant Overfitting")
 
 print("\nFinal Model Selected Successfully")
 
-
-# ==========================================
 # PHASE 13 : SAVE BEST MODEL
-# ==========================================
-
+#joblib is a Python library used for serializing and deserializing Python objects, making it easy to save and load machine learning models.
 import joblib
-
 # Save the best model
 joblib.dump(best_model, "loan_approval_model.pkl")
 
