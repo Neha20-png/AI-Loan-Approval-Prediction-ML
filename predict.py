@@ -3,9 +3,10 @@ import pandas as pd
 
 model = joblib.load("loan_approval_model.pkl")
 
-education_encoder = joblib.load("education_encoder.pkl")
-self_employed_encoder = joblib.load("self_employed_encoder.pkl")
-loan_status_encoder = joblib.load("loan_status_encoder.pkl")
+model = joblib.load("Models/loan_approval_model.pkl")
+education_encoder = joblib.load("Models/education_encoder.pkl")
+self_employed_encoder = joblib.load("Models/self_employed_encoder.pkl")
+loan_status_encoder = joblib.load("Models/loan_status_encoder.pkl")
 
 data = {
     

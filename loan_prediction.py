@@ -2,7 +2,7 @@ import seaborn as sns
 # PHASE 1 : LOAD DATASET
 import pandas as pd
 # Load Dataset
-df = pd.read_csv("data/loan_approval_dataset.csv")
+df = pd.read_csv("DATA/loan_approval_dataset.csv")
 
 # Remove extra spaces from column names
 df.columns = df.columns.str.strip()
@@ -711,8 +711,7 @@ else:
 #joblib is a Python library used for serializing and deserializing Python objects, making it easy to save and load machine learning models.
 import joblib
 # Save the best model
-joblib.dump(best_model, "loan_approval_model.pkl")
-
+joblib.dump(best_model, "Models/loan_approval_model.pkl")
 print("\n========== MODEL SAVED ==========\n")
 
 print("Best Model Name :", best_model_name)
