@@ -1,3 +1,4 @@
+import seaborn as sns
 # PHASE 1 : LOAD DATASET
 import pandas as pd
 # Load Dataset
@@ -17,6 +18,11 @@ print(df.shape)
 # Display column names
 print("\nColumns:")
 print(df.columns.tolist())
+
+#remove extra spaces from categorical columns
+df["education"] = df["education"].str.strip()
+df["self_employed"] = df["self_employed"].str.strip()
+df["loan_status"] = df["loan_status"].str.strip()
 
 # PHASE 2 : EXPLORATORY DATA ANALYSIS (EDA)
 #EDA is the process of analyzing and visualizing the dataset to understand its structure, patterns, and relationships between variables. It helps in identifying missing values, outliers, and potential features for model building.
@@ -72,7 +78,29 @@ plt.xlabel("Self Employed")
 plt.ylabel("Count")
 plt.xticks(rotation=0)
 plt.show()
-print("\nEDA Completed Successfully")
+
+# CIBIL Score Analysis
+print("\n========== CIBIL SCORE ANALYSIS ==========")
+print(df["cibil_score"].describe())
+plt.figure(figsize=(8,5))
+plt.hist(
+    df["cibil_score"],
+    bins=10,
+    edgecolor="black"
+)
+# Mean CIBIL Score
+plt.axvline(
+    df["cibil_score"].mean(),
+    color="red",
+    linestyle="--",
+    linewidth=2,
+    label=f"Mean = {df['cibil_score'].mean():.2f}"
+)
+plt.title("CIBIL Score Distribution")
+plt.xlabel("CIBIL Score")
+plt.ylabel("Number of Applicants")
+plt.legend()
+plt.show()
 
 # PHASE 3 : LABEL ENCODING
 #LABEL ENCODING is a technique used to convert categorical variables into numerical format. It assigns a unique integer to each category, allowing machine learning algorithms to process the data effectively.
@@ -114,8 +142,66 @@ joblib.dump(self_employed_encoder, "self_employed_encoder.pkl")
 joblib.dump(loan_status_encoder, "loan_status_encoder.pkl")
 
 print("\nLabel Encoders Saved Successfully")
+print("\nEducation Mapping")
+for i,value in enumerate(education_encoder.classes_):
+    print(value,"->",i)
 
-# PHASE 4 : FEATURE ENGINEERING
+#phase 4:correlation analysis
+#correlation analysis
+correlation=df.corr(numeric_only=True)
+print(correlation)
+print("\n CORRELATION MATRIX \n")
+print(correlation)
+
+print("\n CORRELATION WITH LOAN STATUS \n")
+print(correlation["loan_status"].sort_values(ascending=False))
+
+#correlation heatmap
+import seaborn as sns
+plt.figure(figsize=(14,10))
+sns.heatmap(
+    correlation,
+    annot=True,
+    cmap="coolwarm",
+    fmt=".2f",
+    linewidths=0.5
+)
+
+plt.title("Correlation Heatmap")
+plt.show()
+
+#phase 5:relationship between features
+#RELATIONSHIP BETWEEN FEATURES
+#income vs loan amount
+plt.figure(figsize=(6,5))
+
+plt.scatter(
+    df["income_annum"],
+    df["loan_amount"]
+)
+
+plt.xlabel("Income")
+plt.ylabel("Loan Amount")
+plt.title("Income vs Loan Amount")
+
+plt.show()
+
+#cibil score vs loan status
+plt.figure(figsize=(6,5))
+
+sns.boxplot(
+    x=df["loan_status"],
+    y=df["cibil_score"]
+)
+
+plt.title("CIBIL Score vs Loan Status")
+
+plt.show()
+
+
+
+
+# PHASE 6: FEATURE ENGINEERING
 # Feature 1 : Loan to Income Ratio
 # Compares the requested loan amount with the applicant's annual income.
 
@@ -160,7 +246,7 @@ print(df.columns.tolist())
 print("\nFeature Engineering Completed Successfully")
 
 
-# PHASE 5 : TRAIN-TEST SPLIT
+# PHASE 7 : TRAIN-TEST SPLIT
 from sklearn.model_selection import train_test_split
 
 #Features (Independent Variables)
@@ -187,7 +273,7 @@ print(y.shape)
 X_train, X_test, y_train, y_test = train_test_split(
     X,
     y,
-    test_size=0.30,
+    test_size=0.20,
     random_state=42,
     stratify=y
 )
@@ -204,7 +290,7 @@ print("Testing Target    :", y_test.shape)
 print("\nTrain-Test Split Completed Successfully")
 
 
-# PHASE 6 : TRAIN 5 MACHINE LEARNING MODELS
+# PHASE 8: TRAIN 5 MACHINE LEARNING MODELS
 from sklearn.linear_model import LogisticRegression
 from sklearn.tree import DecisionTreeClassifier
 from sklearn.ensemble import RandomForestClassifier
@@ -266,7 +352,7 @@ for name, model in models.items():
 print("All Models Trained Successfully")
 
 
-# PHASE 7 : MODEL EVALUATION
+# PHASE 9 : MODEL EVALUATION
 
 from sklearn.metrics import (
     accuracy_score,
@@ -358,7 +444,7 @@ for name, model in trained_models.items():
 print("\nAll Models Evaluated Successfully")
 
 
-# PHASE 8 : COMPARE ALL MODELS
+# PHASE 10 : COMPARE ALL MODELS
 import pandas as pd
 
 # Convert evaluation results into a DataFrame
@@ -387,7 +473,7 @@ for model in comparison_df.index:
     rank += 1
 
 
-# PHASE 9 : SELECT TOP 3 MODELS
+# PHASE 11 : SELECT TOP 3 MODELS
 
 # Select Top 3 models based on Testing Accuracy
 top_three_models = comparison_df.head(3)
@@ -402,7 +488,7 @@ for i, model in enumerate(top_three_models.index, start=1):
     print(f"{i}. {model}")
 
 
-# PHASE 10 : HYPERPARAMETER TUNING
+# PHASE 12 : HYPERPARAMETER TUNING
 #hyperparameter tuning is the process of optimizing the parameters of a machine learning model to improve its performance.
 # It involves selecting the best combination of hyperparameters that yield the highest accuracy or other evaluation metrics.
 from sklearn.metrics import accuracy_score
@@ -470,7 +556,7 @@ print("\nHyperparameter Tuning Completed Successfully")
 
 
 
-# PHASE 11 : EVALUATE TUNED MODELS
+# PHASE 13 : EVALUATE TUNED MODELS
 from sklearn.metrics import (
     accuracy_score,
     precision_score,
@@ -527,11 +613,10 @@ for name, model in tuned_models.items():
     gap = train_accuracy - test_accuracy
 
     print(f"Accuracy Gap      : {gap:.4f}")
-
     if gap > 0.05:
-        print("⚠️ Possible Overfitting Detected")
+        print(" Possible Overfitting Detected")
     else:
-        print("✓ No Significant Overfitting")
+        print(" No Significant Overfitting")
 
     print("Classification Report")
     print(
@@ -546,30 +631,29 @@ for name, model in tuned_models.items():
     print(confusion_matrix(y_test, test_prediction))
 
     # Select Best Model
-     # gap <= 0.05 ensures that the model is not overfitting, test_accuracy < 1.0 ensures that the model is not perfect (which could indicate overfitting), and the rest of the conditions ensure that we select the model with the highest accuracy and F1 score.
-if (
-    gap <= 0.05
-    and test_accuracy < 1.0
-    and (
-        test_accuracy > best_accuracy
-        or (
-            test_accuracy == best_accuracy
-            and name == "XGBoost"
+    if (
+        gap <= 0.05
+        and test_accuracy < 1.0
+        and (
+            test_accuracy > best_accuracy
+            or (
+                test_accuracy == best_accuracy
+                and name == "XGBoost"
+            )
         )
-    )
-):
-    best_accuracy = test_accuracy
-    best_f1 = f1
-    best_model = model
-    best_model_name = name
+    ):
+        best_accuracy = test_accuracy
+        best_f1 = f1
+        best_model = model
+        best_model_name = name
 
-#show the best model name and accuracy
 print("\n========================================")
 print("Best Model :", best_model_name)
 print("Best Accuracy :", round(best_accuracy, 4))
+print("Best F1 Score :", round(best_f1, 4))
 print("========================================")
 
-# PHASE 12 : SELECT BEST MODEL
+# PHASE 14 : SELECT BEST MODEL
 print("\n========== FINAL BEST MODEL ==========\n")
 print("Best Model Name      :", best_model_name)
 print("Testing Accuracy     :", round(best_accuracy, 4))
@@ -579,10 +663,51 @@ print("- Good Precision")
 print("- Good Recall")
 print("- Good F1 Score")
 print("- No Significant Overfitting")
-
 print("\nFinal Model Selected Successfully")
 
-# PHASE 13 : SAVE BEST MODEL
+
+#phase 15 : FEATURE IMPORTANCE
+#feature importance is a technique used to identify the most relevant features in a dataset that contribute significantly to the predictive power of a machine learning model. It helps in understanding which features have the most influence on the model's predictions, allowing for better feature selection and model interpretability.
+# PHASE 15 : FEATURE IMPORTANCE
+
+print("\n========== FEATURE IMPORTANCE ==========\n")
+
+if hasattr(best_model, "feature_importances_"):
+
+    importance = pd.DataFrame({
+        "Feature": X.columns,
+        "Importance": best_model.feature_importances_
+    })
+
+    importance = importance.sort_values(
+        by="Importance",
+        ascending=False
+    )
+
+    print(importance)
+
+    plt.figure(figsize=(10,6))
+
+    plt.barh(
+        importance["Feature"],
+        importance["Importance"]
+    )
+
+    plt.xlabel("Importance")
+    plt.ylabel("Features")
+    plt.title("Feature Importance")
+
+    plt.gca().invert_yaxis()
+
+    plt.show()
+
+else:
+    print("Selected model does not support feature importance.")
+
+
+
+
+# PHASE 16 : SAVE BEST MODEL
 #joblib is a Python library used for serializing and deserializing Python objects, making it easy to save and load machine learning models.
 import joblib
 # Save the best model

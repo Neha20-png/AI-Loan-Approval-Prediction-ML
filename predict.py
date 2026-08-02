@@ -8,10 +8,10 @@ self_employed_encoder = joblib.load("self_employed_encoder.pkl")
 loan_status_encoder = joblib.load("loan_status_encoder.pkl")
 
 data = {
-    "loan_id": [50],
+    
     "no_of_dependents": [2],
-    "education": education_encoder.transform(["Graduate"]),
-    "self_employed": self_employed_encoder.transform(["Yes"]),
+    "education": education_encoder.transform([" Graduate"]),
+    "self_employed": self_employed_encoder.transform([" Yes"]),
     "income_annum": [600000],
     "loan_amount": [2000000],
     "loan_term": [12],
@@ -35,4 +35,6 @@ df["asset_loan_ratio"] = df["total_assets"] / df["loan_amount"]
 
 prediction = model.predict(df)
 
-print("Prediction:", loan_status_encoder.inverse_transform(prediction))
+result = loan_status_encoder.inverse_transform(prediction)[0].strip()
+
+print("Prediction:", result)
