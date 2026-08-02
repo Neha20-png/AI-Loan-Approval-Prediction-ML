@@ -1,12 +1,11 @@
 # AI Loan Approval Prediction System
 
-## 📌 Project Overview
+# Project Overview
 
 The AI Loan Approval Prediction System is a Machine Learning project developed using Python to predict whether a loan application will be approved or rejected based on applicant information. Multiple machine learning algorithms were trained, evaluated, and compared to select the best-performing model.
 
----
 
-## 🎯 Objectives
+# Objectives
 
 - Analyze the loan approval dataset.
 - Perform data preprocessing and feature engineering.
@@ -14,9 +13,8 @@ The AI Loan Approval Prediction System is a Machine Learning project developed u
 - Select the best-performing model.
 - Save the trained model for future predictions.
 
----
 
-## 📂 Dataset
+#  Dataset
 
 Dataset Name:
 Loan Approval Dataset
@@ -37,9 +35,9 @@ Features:
 - Bank Asset Value
 - Loan Status (Target)
 
----
 
-## 🛠 Technologies Used
+
+# Technologies Used
 
 - Python
 - Pandas
@@ -49,9 +47,9 @@ Features:
 - XGBoost
 - Joblib
 
----
 
-## 🔄 Machine Learning Workflow
+
+# Machine Learning Workflow
 
 1. Load Dataset
 2. Exploratory Data Analysis (EDA)
@@ -67,9 +65,9 @@ Features:
 12. Best Model Selection
 13. Model Saving
 
----
 
-## 🤖 Machine Learning Models
+
+#  Machine Learning Models
 
 - Logistic Regression
 - Decision Tree
@@ -77,58 +75,81 @@ Features:
 - Support Vector Machine (SVM)
 - XGBoost
 
----
 
-## 🏆 Best Model
+
+#  Best Model
 
 **XGBoost**
 
 The XGBoost model achieved the highest testing accuracy and showed no significant overfitting compared to the other models.
 
----
 
-## 📁 Project Structure
+
+# Project Structure
 
 AI LOAN PREDICTION/
 │
 ├── DATA/
-│ └── loan_approval_dataset.csv
+│   └── loan_approval_dataset.csv
+│
+├── Excel/
+│   ├── Model_Comparison.xlsx
+│   ├── Hyperparameter_Tuning.xlsx
+│   ├── Feature_Importance.xlsx
+│   └── Relationship_Analysis.xlsx
+│
+├── graphs/
+│   ├── loan distribution.png
+│   ├── education distribution.png
+│   ├── self employed distribution.png
+│   ├── cibil score distribution.png
+│   ├── cibil score vs loan status.png
+│   ├── income vs loan amount.png
+│   ├── correlation heatmap.png
+│   └── feature importance.png
+│
+├── Models/
+│   ├── loan_approval_model.pkl
+│   ├── education_encoder.pkl
+│   ├── self_employed_encoder.pkl
+│   └── loan_status_encoder.pkl
+│
+├── Reports/
+│   ├── 01_EDA_Report.docx
+│   ├── 02_Model_Evaluation_Report.docx
+│   ├── 03_Hyperparameter_Tuning_Report.docx
+│   ├── 04_Feature_Importance_Report.docx
+│   └── 05_Relationship_Analysis_Report.docx
 │
 ├── loan_prediction.py
 ├── predict.py
-├── loan_approval_model.pkl
-├── education_encoder.pkl
-├── self_employed_encoder.pkl
-├── loan_status_encoder.pkl
 ├── requirements.txt
 ├── README.md
 └── .gitignore
 
----
 
-## ▶️ How to Run
+
+# How to Run
 
 1. Install the required libraries
 
-```
+
 pip install -r requirements.txt
-```
+
 
 2. Train the model
 
-```
 python loan_prediction.py
-```
+
 
 3. Run prediction
 
-```
+
 python predict.py
-```
 
----
 
-## 📊 Results
+
+# Results
 
 - Data preprocessing completed
 - Feature engineering completed
@@ -136,9 +157,9 @@ python predict.py
 - Hyperparameter tuning performed
 - Best model saved as `loan_approval_model.pkl`
 
----
 
-## 🚀 Future Improvements
+
+# Future Improvements
 
 - Django Web Integration
 - User Authentication
@@ -146,12 +167,10 @@ python predict.py
 - Model Deployment on Cloud
 - Real-Time Loan Prediction
 
----
 
-## 👩‍💻 Developer
+
+# Developer
 
 Neha Taware
-
 Diploma in Computer Engineering
-
-Machine Learning Internship Project
+AI using python Internship Project
