@@ -133,7 +133,6 @@ AI LOAN PREDICTION/
 
 1. Install the required libraries
 
-
 pip install -r requirements.txt
 
 
@@ -144,9 +143,7 @@ python loan_prediction.py
 
 3. Run prediction
 
-
 python predict.py
-
 
 
 # Results
